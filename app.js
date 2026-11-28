@@ -1,6 +1,6 @@
 "use strict";
 // Ссылка «Опубликовать в интернете → CSV» из Google Таблицы. Пусто = слова из words.csv на хостинге.
-var CSV_URL="https://docs.google.com/spreadsheets/d/1f7-HIqoo6oQ5RNira94oE4KsDDhRm08jPoxN0E0tM7g/edit?usp=sharing";
+var CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vSfbZEzUWOzpPoDrZnDJtGYRL5CM5-aQzAJ21nEfWJoLhiNVTqoPJXN8djQ4JkXZjMAc1ocYYFmOuha/pub?gid=326932967&single=true&output=csv";
 var $=function(i){return document.getElementById(i)};
 var L=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(x){return d}};
 var V=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
