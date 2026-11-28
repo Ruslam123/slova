@@ -1,6 +1,6 @@
 "use strict";
 // Ссылка «Опубликовать в интернете → CSV» из Google Таблицы. Пусто = слова из words.csv на хостинге.
-var CSV_URL="https://docs.google.com/spreadsheets/d/1f7-HIqoo6oQ5RNira94oE4KsDDhRm08jPoxN0E0tM7g/edit?gid=326932967#gid=326932967";
+var CSV_URL="";
 var $=function(i){return document.getElementById(i)};
 var L=function(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(x){return d}};
 var V=function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(x){}};
@@ -18,11 +18,14 @@ function parse(t){var r=csv(t.replace(/^\uFEFF/,"")),h=r[0].map(function(x){retu
  ci=h.indexOf("id"),ce=h.indexOf("en"),cr=h.indexOf("ru"),o=[],seen={};
  r.slice(1).forEach(function(x){var id=(x[ci]||"").trim(),en=(x[ce]||"").trim(),ru=(x[cr]||"").trim();
   if(id&&en&&ru&&!seen[id]){seen[id]=1;o.push({id:id,en:en,ru:ru})}});return o}
-function get(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw 0;return r.text()})}
-function sync(){note="Обновляю…";draw();
- return get(CSV_URL||"words.csv").catch(function(){return CSV_URL?get("words.csv"):Promise.reject()})
- .then(function(t){var w=parse(t);if(!w.length)throw 0;W=w;V("vw",W);note="Слова обновлены";if(!S.q.length)build()})
- .catch(function(){note=W.length?"Офлайн: сохранённые слова":"Не удалось загрузить слова"}).then(draw)}
+function get(u){return fetch(u,{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status+": "+u.slice(0,60));return r.text()})}
+function load(u){return get(u).then(function(t){var w=parse(t);if(!w.length)throw new Error("нет строк с колонками id, en, ru: "+u.slice(0,60));return w})}
+function sync(){note="Обновляю…";draw();var fb="";
+ return load(CSV_URL||"words.csv").catch(function(err){
+  if(!CSV_URL)throw err;fb="Таблица недоступна ("+err.message+"), взят words.csv";return load("words.csv")})
+ .then(function(w){W=w;V("vw",W);note=fb||"Слова обновлены";if(!S.q.length)build()})
+ .catch(function(err){
+  note=location.protocol=="file:"?"Откройте приложение по адресу сайта (https://…github.io), а не файл с компьютера":(W.length?"Офлайн: сохранённые слова":"Не удалось загрузить слова: "+(err&&err.message||err))}).then(draw)}
 function sta(w){var p=P[w.id];return!p?"new":p[0]>=6?"done":"learn"}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function build(){var t=today();if(C.d!==t){C.d=t;C.n=0;V("vs",C)}
